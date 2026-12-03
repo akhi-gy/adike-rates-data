@@ -1,0 +1,38 @@
+name: Daily Adike Rates Update
+
+on:
+  schedule:
+    # Prati dina IST 2:00 PM, 6:00 PM, matte 8:30 PM ge run agutte
+    - cron: '30 8 * * *'
+    - cron: '30 12 * * *'
+    - cron: '0 15 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install libraries
+        run: pip install requests beautifulsoup4
+
+      - name: Run fetch script
+        run: python fetch_rates.py
+
+      - name: Save updated rates.json
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add rates.json
+          git diff --quiet && git diff --staged --quiet || git commit -m "Update daily adike rates"
+          git push
